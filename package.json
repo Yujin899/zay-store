@@ -1,0 +1,17 @@
+{
+  "name": "learn_js_crash_temp",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "npx @tailwindcss/cli -i ./src/input.css -o ./src/output.css --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.1.17",
+    "sweetalert2": "^11.26.4",
+    "tailwindcss": "^4.1.17"
+  }
+}

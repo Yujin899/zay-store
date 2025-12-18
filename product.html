@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zay — Product Detail</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .draggable-slider { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; display: flex; overflow-x: auto; }
+        .draggable-slider > div, .draggable-slider > a { scroll-snap-align: start; flex-shrink: 0; }
+        
+        /* ضمان عمل الأنميشن بشكل صحيح */
+        .panel-transition { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="bg-white text-black min-h-screen font-[Inter] flex flex-col overflow-x-hidden">
+
+    <header class="main-header fixed top-0 left-0 w-full z-50 bg-white border-b border-gray-50">
+        <div class="container max-w-6xl mx-auto px-4 h-24 flex items-center justify-between">
+            <div class="flex items-center gap-10">
+                <a href="index.html" class="text-2xl font-medium tracking-tighter cursor-pointer">ZAY</a>
+                <nav class="hidden md:flex space-x-6 text-sm font-light text-black/70">
+                    <a href="index.html" class="hover:text-black transition">Home</a>
+                    <a href="catalog.html" class="hover:text-black transition">Catalog</a>
+                    <a href="contact.html" class="hover:text-black transition">Contact</a>
+                </nav>
+            </div>
+
+            <div class="flex items-center space-x-6 text-black/70">
+                <button class="searchBtn hover:text-black transition p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                </button>
+                <button class="userBtn hover:text-black transition p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                </button>
+                <button class="cartBtn relative hover:text-black transition p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12H4.25l1.264-12" /></svg>
+                    <span class="absolute -top-1 -right-2 text-[10px] bg-black text-white rounded-full px-1.5 py-0.5 font-bold">2</span>
+                </button>
+                <button class="burgerBtn md:hidden hover:text-black transition p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="globalOverlay" class="fixed inset-0 bg-black/50 opacity-0 pointer-events-none transition-opacity z-40"></div>
+    
+    <div class="search-panel fixed inset-0 flex justify-center opacity-0 pointer-events-none transition-all z-50 px-4">
+        <div class="bg-white w-full max-w-2xl mt-28 rounded-md shadow-xl h-fit transform translate-y-6 transition-transform overflow-hidden">
+            <header class="flex items-center gap-3 p-5 border-b"><input type="text" placeholder="Search products..." class="flex-1 outline-none text-base" /><button class="close-all text-xl">✕</button></header>
+            <div id="searchSuggestions" class="p-6 grid grid-cols-2 gap-4 font-light text-xs text-gray-400 italic">Start typing to search...</div>
+        </div>
+    </div>
+
+    <div class="account-panel fixed top-24 right-4 md:right-10 bg-white w-full max-w-[300px] p-6 rounded-md opacity-0 translate-y-6 pointer-events-none transition-all z-50 shadow-2xl border">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-medium uppercase tracking-tighter">Account</h2>
+            <button class="close-all text-sm">✕</button>
+        </div>
+        <a class="block bg-black text-white text-sm py-3 text-center rounded hover:bg-zinc-800 transition cursor-pointer font-medium uppercase tracking-wider">Sign In</a>
+        <p class="text-[10px] text-center mt-4 text-gray-400 uppercase tracking-widest cursor-pointer hover:text-black transition">Create Account</p>
+    </div>
+
+    <div class="cart-panel fixed top-0 right-0 h-full w-full md:w-[400px] bg-white p-8 translate-x-full transition-transform z-50 shadow-2xl">
+        <div class="flex justify-between items-center mb-10 border-b pb-4"><h2 class="text-xl font-medium">Shopping Bag</h2><button class="close-all text-2xl">✕</button></div>
+        <p class="text-sm text-black/40 text-center mt-10 italic">Your bag is empty.</p>
+    </div>
+
+    <div class="burger-panel fixed top-0 left-0 h-full w-3/4 md:hidden bg-white p-8 -translate-x-full transition-transform z-50 shadow-2xl">
+        <div class="flex justify-between items-center mb-12"><span class="text-xl font-bold tracking-tighter">ZAY</span><button class="close-all text-2xl">✕</button></div>
+        <nav class="flex flex-col gap-6 text-xl font-light">
+            <a href="index.html">Home</a><a href="catalog.html">Catalog</a><a href="contact.html">Contact</a>
+        </nav>
+    </div>
+
+    <main class="pt-32 pb-20 flex-1 container max-w-6xl mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start mb-32">
+            <div class="relative">
+                <div id="imageSlider" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth bg-gray-50 aspect-[3/4] draggable-slider"></div>
+                <div id="sliderDots" class="flex justify-center gap-2 mt-4"></div>
+            </div>
+
+            <div class="flex flex-col">
+                <nav class="text-[10px] uppercase tracking-widest text-gray-400 mb-6">
+                    <a href="index.html" class="hover:text-black">Home</a> / <span id="breadcrumb" class="text-black italic">Product</span>
+                </nav>
+                <h1 id="prodName" class="text-3xl md:text-5xl font-light tracking-tight mb-4 uppercase">Loading...</h1>
+                <p id="prodPrice" class="text-2xl text-gray-400 mb-10 font-light tracking-tighter">0.00 EGP</p>
+
+                <div class="mb-8">
+                    <p class="text-[10px] uppercase tracking-widest font-bold mb-3">Size</p>
+                    <div id="sizeContainer" class="flex gap-2">
+                        <button class="size-btn border px-5 py-2 text-[10px] hover:bg-black hover:text-white transition uppercase">S</button>
+                        <button class="size-btn border px-5 py-2 text-[10px] hover:bg-black hover:text-white transition uppercase border-black bg-black text-white">M</button>
+                        <button class="size-btn border px-5 py-2 text-[10px] hover:bg-black hover:text-white transition uppercase">L</button>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <p class="text-[10px] uppercase tracking-widest font-bold mb-3">Quantity</p>
+                    <div class="flex items-center border border-gray-200 w-fit">
+                        <button id="qtyMinus" class="px-4 py-2 hover:bg-gray-50 transition border-r">-</button>
+                        <span id="qtyVal" class="px-6 py-2 text-sm font-medium">1</span>
+                        <button id="qtyPlus" class="px-4 py-2 hover:bg-gray-50 transition border-l">+</button>
+                    </div>
+                </div>
+
+                <button class="bg-black text-white py-5 uppercase text-[10px] tracking-[0.3em] font-bold hover:bg-zinc-800 transition mb-12">Add to Bag</button>
+
+                <div class="border-t pt-8">
+                    <p class="text-[10px] uppercase tracking-widest font-bold mb-4">Description</p>
+                    <p class="text-sm text-gray-500 leading-relaxed font-light">The Zay Signature Collection represents our dedication to minimalist design and superior comfort.</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="border-t pt-20 text-center">
+            <h2 class="text-2xl font-light uppercase tracking-[0.2em] mb-12 italic">You May Also Like</h2>
+            <div id="recSlider" class="flex gap-6 overflow-x-auto no-scrollbar draggable-slider mb-10"></div>
+            <div class="flex items-center justify-center gap-6">
+                <button class="rec-prev border w-12 h-12 flex items-center justify-center hover:bg-black hover:text-white transition">&lt;</button>
+                <div class="text-[10px] text-gray-400 tracking-[0.5em] uppercase"><span class="rec-current">1</span> / <span class="rec-total">4</span></div>
+                <button class="rec-next border w-12 h-12 flex items-center justify-center hover:bg-black hover:text-white transition">&gt;</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t py-12 text-center text-[10px] text-gray-400 tracking-[0.3em] uppercase">
+        &copy; 2025 ZAY STORE — BY KAREEM
+    </footer>
+
+    <script src="product.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zay — Catalog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ستايل الألواح الجانبية لضمان عمل الأنيميشن */
+        .cart-panel { 
+            transform: translateX(100%); 
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .cart-panel.active { 
+            transform: translateX(0); 
+        }
+        .search-panel, .account-panel { 
+            opacity: 0; 
+            pointer-events: none; 
+            transition: all 0.3s ease; 
+        }
+        .search-panel.active, .account-panel.active { 
+            opacity: 1; 
+            pointer-events: auto; 
+        }
+        body.stop-scroll { overflow: hidden; }
+
+        @keyframes fadeIn { 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        .animate-fade-in { animation: fadeIn 0.6s forwards; }
+    </style>
+</head>
+<body class="bg-white text-black min-h-screen font-[Inter] flex flex-col overflow-x-hidden">
+
+    <header class="main-header fixed top-0 left-0 w-full z-50 bg-white border-b border-gray-50">
+        <div class="container max-w-6xl mx-auto px-4 h-24 flex items-center justify-between">
+            <div class="flex items-center gap-10">
+                <a href="index.html" class="text-2xl font-medium tracking-tighter cursor-pointer">ZAY</a>
+                <nav class="hidden md:flex space-x-6 text-sm font-light text-black/70">
+                    <a href="index.html" class="hover:text-black transition">Home</a>
+                    <a href="catalog.html" class="hover:text-black transition border-b border-black font-medium text-black">Catalog</a>
+                    <a href="contact.html" class="hover:text-black transition">Contact</a>
+                </nav>
+            </div>
+
+            <div class="flex items-center space-x-6 text-black/70">
+                <button class="searchBtn hover:text-black transition p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+                </button>
+                <button class="userBtn hover:text-black transition p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" /></svg>
+                </button>
+                <button class="cartBtn relative hover:text-black transition p-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12H4.25l1.264-12" /></svg>
+                    <span class="absolute -top-1 -right-2 text-[10px] bg-black text-white rounded-full px-1.5 py-0.5 font-bold">2</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="globalOverlay" class="fixed inset-0 bg-black/50 opacity-0 pointer-events-none transition-opacity z-[60]"></div>
+    
+    <div class="search-panel fixed inset-0 flex justify-center z-[70] px-4">
+        <div class="bg-white w-full max-w-2xl mt-28 rounded-md shadow-xl h-fit overflow-hidden transform transition-all duration-300">
+            <header class="flex items-center gap-3 p-5 border-b">
+                <input type="text" placeholder="Search products..." class="flex-1 outline-none text-base font-light" />
+                <button class="close-all text-xl">✕</button>
+            </header>
+            <div id="searchSuggestions" class="p-6 text-xs text-gray-400 italic font-light">Looking for something specific?</div>
+        </div>
+    </div>
+
+    <div class="account-panel fixed top-24 right-4 md:right-10 bg-white w-full max-w-[300px] p-6 rounded-md z-[70] shadow-2xl border">
+        <h2 class="text-lg font-medium mb-4 uppercase tracking-tighter">Account</h2>
+        <a class="block bg-black text-white text-sm py-3 text-center rounded hover:bg-zinc-800 transition cursor-pointer font-medium uppercase tracking-wider">Sign In</a>
+    </div>
+
+    <div class="cart-panel fixed top-0 right-0 h-full w-full md:w-[400px] bg-white p-8 z-[70] shadow-2xl">
+        <div class="flex justify-between items-center mb-10 border-b pb-4">
+            <h2 class="text-xl font-medium uppercase italic">Shopping Bag</h2>
+            <button class="close-all text-2xl">✕</button>
+        </div>
+        <div class="flex flex-col items-center justify-center h-64 text-black/40">
+            <p class="text-sm italic font-light">Your bag is empty.</p>
+        </div>
+    </div>
+
+    <main class="pt-32 pb-20 flex-1 container max-w-6xl mx-auto px-4">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-light uppercase tracking-[0.3em] italic mb-2">The Catalog</h1>
+            <p class="text-[10px] text-gray-400 tracking-widest uppercase">Premium Collection 2025</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 mb-16">
+            <button class="filter-btn border px-8 py-2.5 text-[10px] uppercase tracking-widest transition border-black bg-black text-white" data-category="all">All Items</button>
+            <button class="filter-btn border px-8 py-2.5 text-[10px] uppercase tracking-widest transition hover:bg-black hover:text-white" data-category="Hoodies">Hoodies</button>
+            <button class="filter-btn border px-8 py-2.5 text-[10px] uppercase tracking-widest transition hover:bg-black hover:text-white" data-category="Pants">Pants</button>
+            <button class="filter-btn border px-8 py-2.5 text-[10px] uppercase tracking-widest transition hover:bg-black hover:text-white" data-category="Accessories">Accessories</button>
+        </div>
+
+        <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16">
+            </div>
+
+        <div id="emptyMsg" class="hidden text-center py-24">
+            <p class="text-gray-400 italic font-light">No items match this category.</p>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t py-12 text-center text-[10px] text-gray-400 tracking-[0.3em] uppercase">
+        &copy; 2025 ZAY STORE — BY KAREEM
+    </footer>
+
+    <script src="catalog.js"></script>
+</body>
+</html>
